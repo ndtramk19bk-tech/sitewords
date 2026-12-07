@@ -13,6 +13,8 @@ export type Settings = {
   theme: 'auto' | 'light' | 'dark';
   quizSize: number;
   openAll: boolean; // ignore the lock and open every lesson
+  azKey: string; // Azure Speech key, typed by the user; stays on this device, never exported
+  azRegion: string; // Azure region of that key, e.g. southeastasia
 };
 export type State = {
   prog: Record<string, WordProg>;
@@ -27,6 +29,7 @@ export type State = {
   scripts: Record<string, string>; // script id -> text edited by the user
   drafts: Record<string, string>; // email id -> the user's own draft
   recs: RecMeta[]; // recordings; the audio itself lives in IndexedDB under `rec:${id}`
+  azUse?: { m: string; s: number }; // seconds of audio sent to Azure this month (local estimate)
 };
 export type RecMeta = { id: string; topic: string; at: number; dur: number; type: string };
 
@@ -38,7 +41,7 @@ export const defaults = (): State => ({
   prog: {},
   history: [],
   custom: [],
-  settings: { voice: '', rate: 0.95, autoSpeak: false, theme: 'auto', quizSize: 10, openAll: false },
+  settings: { voice: '', rate: 0.95, autoSpeak: false, theme: 'auto', quizSize: 10, openAll: false, azKey: '', azRegion: 'southeastasia' },
   lastDeck: 'concrete',
   seen: {},
   done: {},

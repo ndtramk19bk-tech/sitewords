@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BottomNav, Icon } from '../components/ui';
+import { AzureSettings } from '../components/azure-settings';
 import { exportBackup, importBackup, importCSV } from '../lib/backup';
 import { replaceState, update, useAppState, type Settings as S } from '../lib/store';
 import { englishVoices, onVoicesChanged, speak } from '../lib/tts';
@@ -57,6 +58,9 @@ export function Settings() {
               <button class="pill" onClick={() => speak('The slab pour is booked for Friday.')}><Icon n="spk" s={16} /> Thử</button>
             </div>
           </div>
+
+          <div class="lab">Chấm phát âm</div>
+          <AzureSettings />
 
           <div class="lab">Học</div>
           <div class="set">

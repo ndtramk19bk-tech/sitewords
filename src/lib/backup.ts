@@ -10,7 +10,10 @@ const stamp = () => {
 
 /** Saves a JSON backup. On iPhone this opens the share sheet → "Lưu vào Tệp". */
 export async function exportBackup(): Promise<string> {
-  const data = JSON.stringify({ app: 'sitewords', version: 1, savedAt: Date.now(), state: getState() });
+  // Never put the Azure key in the backup file.
+  const st = getState();
+  const safe = { ...st, settings: { ...st.settings, azKey: '' } };
+  const data = JSON.stringify({ app: 'sitewords', version: 1, savedAt: Date.now(), state: safe });
   const name = `sitewords-backup-${stamp()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
@@ -37,7 +40,9 @@ export async function importBackup(file: File): Promise<string> {
     throw new Error('Tệp này không phải bản sao lưu của SiteWords.');
   }
   // Recordings live only on this device, so keep this device's list rather than the backup's.
-  await replaceState({ ...s, recs: getState().recs });
+  // Keep this device's recordings and Azure key rather than the backup's.
+  const cur = getState();
+  await replaceState({ ...s, recs: cur.recs, settings: { ...cur.settings, ...(s.settings || {}), azKey: cur.settings.azKey, azRegion: cur.settings.azRegion } });
   return `Đã khôi phục: ${Object.keys(s.prog || {}).length} từ có tiến độ, ${(s.custom || []).length} từ tự thêm, ${(s.history || []).length} lần làm quiz.`;
 }
 

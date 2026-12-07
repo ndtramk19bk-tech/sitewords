@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { canRecord, cancelRecording, startRecording, stopRecording } from '../lib/recorder';
 import { speak } from '../lib/tts';
 import { Icon } from './ui';
+import { Assess } from './assess';
 
 export const MIC_ERR = 'Không mở được micro. Vào Cài đặt iPhone > SiteWords (hoặc Safari) > Micro để cho phép.';
 
@@ -86,6 +87,7 @@ export function Practice({ k, text, r, hint = 'Nghe mẫu, rồi chạm micro v�
           <Icon n="play" s={16} /> Giọng mẫu
         </button>
       </div>
+      <Assess key={text} text={text} disabled={on} />
     </>
   );
 }
