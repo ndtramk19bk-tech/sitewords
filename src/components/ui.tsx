@@ -38,6 +38,10 @@ const P: Record<string, string> = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  map: '<path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
   shuffle: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3M17 4l3 3-3 3M17 14l3 3-3 3M14 9c1-1.3 2-2 3-2h3"/>'
 };
 
@@ -87,9 +91,9 @@ export function TopBar({ title, right, onBack, icon = 'back' }: { title?: Compon
 }
 
 const TABS: [string, string, string][] = [
-  ['', 'book', 'Học'],
-  ['speak', 'chat', 'Luyện nói'],
-  ['mine', 'list', 'Từ của tôi'],
+  ['', 'map', 'Lộ trình'],
+  ['lib', 'book', 'Thư viện'],
+  ['recs', 'mic', 'Ghi âm'],
   ['settings', 'gear', 'Cài đặt']
 ];
 

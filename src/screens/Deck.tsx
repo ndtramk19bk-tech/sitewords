@@ -1,6 +1,6 @@
 import { deckById } from '../data';
 import { Icon, Say, TopBar, ago } from '../components/ui';
-import { go } from '../lib/router';
+import { back, go } from '../lib/router';
 import { reviewWords, update, useAppState, wordsOf } from '../lib/store';
 
 export function DeckScreen({ id }: { id: string }) {
@@ -21,7 +21,7 @@ export function DeckScreen({ id }: { id: string }) {
 
   return (
     <div class="screen">
-      <TopBar onBack={() => go('')} />
+      <TopBar onBack={() => back('lib')} />
       <main class="main">
         <div class="pad">
           <div class="deck-h">
@@ -90,7 +90,7 @@ export function DeckScreen({ id }: { id: string }) {
 export function Missing() {
   return (
     <div class="screen">
-      <TopBar onBack={() => go('')} />
+      <TopBar onBack={() => back('lib')} />
       <main class="main">
         <div class="empty">
           <h2>Không tìm thấy trang này</h2>

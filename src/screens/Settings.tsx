@@ -61,6 +61,13 @@ export function Settings() {
           <div class="lab">Học</div>
           <div class="set">
             <div>
+              <span>
+                Mở tất cả bài
+                <small class="mu" style="display:block;font-size:13px">Không cần làm xong bài trước</small>
+              </span>
+              <button class="tog" role="switch" aria-checked={st.openAll} aria-label="Mở tất cả bài" onClick={() => set('openAll', !st.openAll)} />
+            </div>
+            <div>
               <label for="s-q">Số câu mỗi bài quiz</label>
               <select id="s-q" value={st.quizSize} onChange={(e) => set('quizSize', +(e.target as HTMLSelectElement).value)}>
                 {[5, 10, 15, 20].map((n) => <option key={n} value={n}>{n}</option>)}
@@ -94,10 +101,10 @@ export function Settings() {
             <div class="col">
               {confirmReset ? (
                 <div class="confirm">
-                  <b>Xoá toàn bộ tiến độ và lịch sử quiz?</b>
-                  <span class="small">Từ tự thêm và cài đặt vẫn giữ. Không thể hoàn tác nếu chưa sao lưu.</span>
+                  <b>Xoá toàn bộ tiến độ, lịch sử quiz và các bài đã xong?</b>
+                  <span class="small">Từ tự thêm, bản ghi âm, bài nói đã sửa và cài đặt vẫn giữ. Không thể hoàn tác nếu chưa sao lưu.</span>
                   <div class="row2">
-                    <button class="btn" style="background:var(--bad);color:#fff" onClick={() => { replaceState({ ...s, prog: {}, history: [], seen: {} }); setConfirmReset(false); setMsg('Đã xoá tiến độ.'); }}>Xoá</button>
+                    <button class="btn" style="background:var(--bad);color:#fff" onClick={() => { replaceState({ ...s, prog: {}, history: [], seen: {}, done: {}, unlocked: {} }); setConfirmReset(false); setMsg('Đã xoá tiến độ.'); }}>Xoá</button>
                     <button class="btn gh" onClick={() => setConfirmReset(false)}>Huỷ</button>
                   </div>
                 </div>

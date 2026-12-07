@@ -3,7 +3,8 @@ import { deckById } from '../data';
 import type { Word } from '../data/types';
 import { Icon, Mascot, Say, TopBar, ago } from '../components/ui';
 import { buildQuiz, Q_LABEL, type Question } from '../lib/quiz';
-import { go } from '../lib/router';
+import { back, go } from '../lib/router';
+import { completeStep } from '../lib/progress';
 import { allWords, getState, lastQuiz, recordAnswer, reviewWords, saveQuiz, useAppState, wordsOf } from '../lib/store';
 import { speak } from '../lib/tts';
 import { Missing } from './Deck';
@@ -34,12 +35,13 @@ export function Quiz({ id, review = false }: { id: string; review?: boolean }) {
   useEffect(() => {
     if (done && !saved && !review) {
       saveQuiz({ deck: id, at: Date.now(), score: qs.length - wrong.length, total: qs.length, wrong: wrong.map((w) => w.id) });
+      completeStep('vocab', id);
       setSaved(true);
     }
   }, [done]);
 
   if (id !== 'all' && !deck) return <Missing />;
-  const exit = () => go(deck ? `deck/${id}` : '');
+  const exit = () => back(deck ? `deck/${id}` : '');
 
   if (!qs.length) {
     return (

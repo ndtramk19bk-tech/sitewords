@@ -12,6 +12,7 @@ export type Settings = {
   autoSpeak: boolean;
   theme: 'auto' | 'light' | 'dark';
   quizSize: number;
+  openAll: boolean; // ignore the lock and open every lesson
 };
 export type State = {
   prog: Record<string, WordProg>;
@@ -20,7 +21,14 @@ export type State = {
   settings: Settings;
   lastDeck: string;
   seen: Record<string, number>; // deck -> highest card count viewed in one session
+  /* roadmap */
+  done: Record<string, number>; // `${unitId}:${stepIndex}` -> when it was done
+  unlocked: Record<string, number>; // unitId -> when it was unlocked (first unit is always open)
+  scripts: Record<string, string>; // script id -> text edited by the user
+  drafts: Record<string, string>; // email id -> the user's own draft
+  recs: RecMeta[]; // recordings; the audio itself lives in IndexedDB under `rec:${id}`
 };
+export type RecMeta = { id: string; topic: string; at: number; dur: number; type: string };
 
 const KEY = 'sitewords-v1';
 /** A word leaves the review list after this many right answers in a row. */
@@ -30,9 +38,14 @@ export const defaults = (): State => ({
   prog: {},
   history: [],
   custom: [],
-  settings: { voice: '', rate: 0.95, autoSpeak: false, theme: 'auto', quizSize: 10 },
+  settings: { voice: '', rate: 0.95, autoSpeak: false, theme: 'auto', quizSize: 10, openAll: false },
   lastDeck: 'concrete',
-  seen: {}
+  seen: {},
+  done: {},
+  unlocked: {},
+  scripts: {},
+  drafts: {},
+  recs: []
 });
 
 let state: State = defaults();

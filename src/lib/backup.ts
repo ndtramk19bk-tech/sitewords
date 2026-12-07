@@ -36,7 +36,8 @@ export async function importBackup(file: File): Promise<string> {
   if (!s || typeof s !== 'object' || !('prog' in s || 'custom' in s || 'history' in s)) {
     throw new Error('Tệp này không phải bản sao lưu của SiteWords.');
   }
-  await replaceState(s);
+  // Recordings live only on this device, so keep this device's list rather than the backup's.
+  await replaceState({ ...s, recs: getState().recs });
   return `Đã khôi phục: ${Object.keys(s.prog || {}).length} từ có tiến độ, ${(s.custom || []).length} từ tự thêm, ${(s.history || []).length} lần làm quiz.`;
 }
 

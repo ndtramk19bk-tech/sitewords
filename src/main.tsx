@@ -6,6 +6,7 @@ import '@fontsource/archivo/700.css';
 import '@fontsource/archivo/800.css';
 import '@fontsource/archivo/900.css';
 import './styles.css';
+import './roadmap.css';
 import { App } from './app';
 import { loadState } from './lib/store';
 

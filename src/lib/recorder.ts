@@ -25,7 +25,12 @@ export async function startRecording() {
 }
 
 /** Stops recording and returns an object URL for playback. */
-export function stopRecording(): Promise<string> {
+export async function stopRecording(): Promise<string> {
+  return URL.createObjectURL(await stopRecordingBlob());
+}
+
+/** Stops recording and returns the audio itself (to save it). */
+export function stopRecordingBlob(): Promise<Blob> {
   return new Promise((resolve, reject) => {
     if (!rec) return reject(new Error('not recording'));
     const r = rec;
@@ -34,7 +39,7 @@ export function stopRecording(): Promise<string> {
       stream?.getTracks().forEach((t) => t.stop());
       stream = null;
       rec = null;
-      resolve(URL.createObjectURL(blob));
+      resolve(blob);
     };
     r.stop();
   });

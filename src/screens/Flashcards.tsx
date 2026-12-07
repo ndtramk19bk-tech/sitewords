@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { deckById } from '../data';
 import { Icon, Mascot, Say, TopBar } from '../components/ui';
 import { shuffle } from '../lib/quiz';
-import { go } from '../lib/router';
+import { completeStep } from '../lib/progress';
+import { back, go } from '../lib/router';
 import { getState, markCard, update, useAppState, wordsOf } from '../lib/store';
 import { speak } from '../lib/tts';
 import { Missing } from './Deck';
@@ -29,6 +30,8 @@ export function Flashcards({ id }: { id: string }) {
     const w = order[idx];
     if (w && s.settings.autoSpeak) speak(w.en);
     if (idx + 1 > (s.seen[id] || 0) && w) update((st) => void (st.seen[id] = idx + 1));
+    // Reaching the end card finishes the vocab step of the current lesson.
+    if (order.length && idx >= order.length) completeStep('vocab', id);
   }, [idx, order]);
 
   if (!deck) return <Missing />;
@@ -55,7 +58,7 @@ export function Flashcards({ id }: { id: string }) {
     <div class="screen">
       <TopBar
         title={deck.title}
-        onBack={() => go(`deck/${id}`)}
+        onBack={() => back(`deck/${id}`)}
         right={<span class="n">{Math.min(idx + 1, order.length)}/{order.length}</span>}
       />
       <main class="feed" ref={feed} onScroll={onScroll}>

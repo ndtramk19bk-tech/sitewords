@@ -1,80 +1,18 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { SCENARIOS } from '../data/phrases';
-import { BottomNav, Icon, Say, TopBar } from '../components/ui';
-import { canRecord, cancelRecording, startRecording, stopRecording } from '../lib/recorder';
-import { go } from '../lib/router';
-import { speak } from '../lib/tts';
+import { useState } from 'preact/hooks';
+import { ALL_SCENARIOS } from '../data/roadmap';
+import { Icon, Say, TopBar } from '../components/ui';
+import { DoneButton, Practice, useRecorder } from '../components/practice';
+import { canRecord } from '../lib/recorder';
+import { back } from '../lib/router';
+import { speak, stopSpeaking } from '../lib/tts';
+import { useAppState } from '../lib/store';
+import { completeStep, finished } from '../lib/progress';
 import { Missing } from './Deck';
 
-export function SpeakList() {
-  return (
-    <div class="screen">
-      <div />
-      <main class="main">
-        <div class="pad">
-          <div class="deck-h" style="padding-top:12px">
-            <h1>Luyện nói</h1>
-            <p class="mu">Nghe câu mẫu, nói theo, ghi âm rồi nghe lại để so sánh.</p>
-          </div>
-          <div class="sc-list">
-            {SCENARIOS.map((sc) => (
-              <button class="sc-item" key={sc.id} onClick={() => go(`speak/${sc.id}`)}>
-                <b>{sc.title}</b>
-                <small>{sc.en} · {sc.phrases.length} mẫu câu · hội thoại {sc.dialog.length} lượt</small>
-                <Icon n="next" />
-              </button>
-            ))}
-          </div>
-        </div>
-      </main>
-      <BottomNav cur="speak" />
-    </div>
-  );
-}
-
-/** Shared record → playback logic. Only one recording at a time; keyed by `key`. */
-function useRecorder() {
-  const [recKey, setRecKey] = useState<string | null>(null);
-  const [clips, setClips] = useState<Record<string, string>>({});
-  const [err, setErr] = useState('');
-  const audio = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => () => cancelRecording(), []);
-
-  const toggle = async (key: string) => {
-    setErr('');
-    if (recKey === key) {
-      try {
-        const url = await stopRecording();
-        setClips((c) => ({ ...c, [key]: url }));
-      } catch {
-        /* ignore */
-      }
-      setRecKey(null);
-      return;
-    }
-    if (recKey) cancelRecording();
-    try {
-      await startRecording();
-      setRecKey(key);
-    } catch {
-      setRecKey(null);
-      setErr('Không mở được micro. Vào Cài đặt iPhone > SiteWords (hoặc Safari) > Micro để cho phép.');
-    }
-  };
-  const play = (key: string) => {
-    const url = clips[key];
-    if (!url) return;
-    audio.current?.pause();
-    audio.current = new Audio(url);
-    audio.current.play().catch(() => {});
-  };
-  return { recKey, clips, err, toggle, play };
-}
-
-export function SpeakScenario({ id }: { id: string }) {
-  const sc = SCENARIOS.find((x) => x.id === id);
-  const [mode, setMode] = useState<'phr' | 'rp'>('phr');
+export function SpeakScenario({ id, rp = false }: { id: string; rp?: boolean }) {
+  const s = useAppState();
+  const sc = ALL_SCENARIOS.find((x) => x.id === id);
+  const [mode, setMode] = useState<'phr' | 'rp'>(rp ? 'rp' : 'phr');
   const [i, setI] = useState(0);
   const [shown, setShown] = useState<Record<number, boolean>>({});
   const r = useRecorder();
@@ -96,7 +34,6 @@ export function SpeakScenario({ id }: { id: string }) {
       <div>
         <TopBar
           title={sc.title}
-          onBack={() => go('speak')}
           right={<span class="n">{mode === 'phr' ? `${i + 1}/${sc.phrases.length}` : ''}</span>}
         />
         <div style="padding:0 18px 6px">
@@ -121,35 +58,7 @@ export function SpeakScenario({ id }: { id: string }) {
               )}
             </div>
 
-            <div class="ctr">
-              <button class="sm" onClick={() => speak(p.en)}>
-                <i><Icon n="spk" /></i>Nghe mẫu
-              </button>
-              <button class={'mic' + (r.recKey === key ? ' on' : '')} aria-label="Ghi âm" disabled={!canRecord()} onClick={() => r.toggle(key)}>
-                <Icon n={r.recKey === key ? 'stop' : 'mic'} s={36} />
-              </button>
-              <button class="sm" onClick={() => speak(p.en, { slow: true })}>
-                <i>0.7×</i>Đọc chậm
-              </button>
-            </div>
-            <div class="rs">
-              {r.err ||
-                (!canRecord()
-                  ? 'Thiết bị này không hỗ trợ ghi âm.'
-                  : r.recKey === key
-                    ? 'Đang ghi âm… chạm lần nữa để dừng'
-                    : r.clips[key]
-                      ? 'Đã ghi xong. Nghe lại rồi so với giọng mẫu.'
-                      : 'Nghe mẫu, rồi chạm micro và nói theo')}
-            </div>
-            <div class="row2">
-              <button class="btn gh" disabled={!r.clips[key]} onClick={() => r.play(key)}>
-                <Icon n="play" s={16} /> Giọng mình
-              </button>
-              <button class="btn gh" onClick={() => speak(p.en)}>
-                <Icon n="play" s={16} /> Giọng mẫu
-              </button>
-            </div>
+            <Practice k={key} text={p.en} r={r} />
             <div class="nx">
               <button class="ic solid" aria-label="Câu trước" disabled={i === 0} onClick={() => setI(i - 1)}>
                 <Icon n="back" />
@@ -159,15 +68,18 @@ export function SpeakScenario({ id }: { id: string }) {
                 <Icon n="next" />
               </button>
             </div>
+            {i === sc.phrases.length - 1 && (
+              <DoneButton done={finished('phrases', id, s)} onDone={() => { completeStep('phrases', id); back(); }} />
+            )}
           </div>
         </main>
       ) : (
         <main class="main">
           <div class="pad">
             <p class="mu small" style="margin:0">
-              {sc.aName} nói trước, bạn là người trả lời. Thử nói lượt của bạn trước khi bấm “Xem câu mẫu”.
+              Bạn nói chuyện với {sc.aName.toLowerCase()}. Thử tự nói lượt của mình (dựa vào câu tiếng Việt) trước khi bấm “Xem câu mẫu”.
             </p>
-            <button class="btn gh" onClick={() => playDialog()}>
+            <button class="btn gh" onClick={() => { stopSpeaking(); playDialog(); }}>
               <Icon n="play" s={16} /> Nghe cả đoạn
             </button>
             <div class="chat">
@@ -204,6 +116,7 @@ export function SpeakScenario({ id }: { id: string }) {
               )}
             </div>
             {r.err && <div class="rs">{r.err}</div>}
+            <DoneButton done={finished('dialog', id, s)} onDone={() => { completeStep('dialog', id); back(); }} />
           </div>
         </main>
       )}

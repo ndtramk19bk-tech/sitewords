@@ -6,7 +6,14 @@ import { Home } from './screens/Home';
 import { DeckScreen, Missing } from './screens/Deck';
 import { Flashcards } from './screens/Flashcards';
 import { Quiz } from './screens/Quiz';
-import { SpeakList, SpeakScenario } from './screens/Speak';
+import { SpeakScenario } from './screens/Speak';
+import { UnitScreen } from './screens/Unit';
+import { Library } from './screens/Library';
+import { SoundScreen } from './screens/Sound';
+import { ScriptScreen } from './screens/Script';
+import { ShadowScreen } from './screens/Shadow';
+import { EmailScreen } from './screens/Email';
+import { RecordScreen, Recordings } from './screens/Record';
 import { MyWords } from './screens/MyWords';
 import { Settings } from './screens/Settings';
 
@@ -35,8 +42,24 @@ export function App() {
       return <Flashcards key={key} id={b} />;
     case 'quiz':
       return b === 'review' ? <Quiz key={key} id={c || 'all'} review /> : <Quiz key={key} id={b} />;
+    case 'unit':
+      return <UnitScreen key={key} id={b} />;
+    case 'lib':
+      return <Library />;
     case 'speak':
-      return b ? <SpeakScenario key={key} id={b} /> : <SpeakList />;
+      return b ? <SpeakScenario key={key} id={b} rp={c === 'rp'} /> : <Library />;
+    case 'sound':
+      return <SoundScreen key={key} id={b} />;
+    case 'script':
+      return <ScriptScreen key={key} id={b} />;
+    case 'shadow':
+      return <ShadowScreen key={key} id={b} />;
+    case 'email':
+      return <EmailScreen key={key} id={b} />;
+    case 'record':
+      return <RecordScreen key={key} topic={b} />;
+    case 'recs':
+      return <Recordings />;
     case 'mine':
       return <MyWords />;
     case 'settings':

@@ -1,7 +1,8 @@
-import { DECKS } from '../data';
-import { BottomNav, Icon, Mascot, ago } from '../components/ui';
+import { PHASES, UNITS, KIND_ICON, KIND_LABEL, stepPath, stepTitle } from '../data/roadmap';
+import { BottomNav, Icon, Mascot } from '../components/ui';
 import { go } from '../lib/router';
-import { lastQuiz, reviewWords, useAppState, wordsOf } from '../lib/store';
+import { reviewWords, useAppState } from '../lib/store';
+import { currentUnit, doneCount, isOpen, recordingDue, todayPicks, unitDone } from '../lib/progress';
 
 const greet = () => {
   const h = new Date().getHours();
@@ -11,14 +12,10 @@ const greet = () => {
 export function Home() {
   const s = useAppState();
   const review = reviewWords('all', s).length;
-  const last = DECKS.find((d) => d.id === s.lastDeck) || DECKS[0];
-  const lastCount = wordsOf(last.id, s).length;
-  const groups: [string, typeof DECKS][] = [
-    ['Kỹ thuật', DECKS.filter((d) => d.group === 'tech')],
-    ['Văn phòng', DECKS.filter((d) => d.group === 'office')],
-    ['Của tôi', DECKS.filter((d) => d.group === 'mine' && wordsOf(d.id, s).length)]
-  ];
-  const lq = lastQuiz(last.id, s);
+  const cur = currentUnit(s);
+  const picks = todayPicks(s);
+  const due = recordingDue(s);
+  const finished = UNITS.every((u) => unitDone(u, s));
 
   return (
     <div class="screen">
@@ -28,48 +25,87 @@ export function Home() {
           <div class="hello">
             <div>
               <small>{greet()}!</small>
-              <h1>Hôm nay học gì nhỉ?</h1>
+              <h1>{finished ? 'Xong lộ trình rồi!' : 'Hôm nay học gì nhỉ?'}</h1>
             </div>
-            <Mascot expr={review ? 'happy' : 'cheer'} size={84} />
+            <Mascot expr={finished ? 'cheer' : 'happy'} size={84} />
           </div>
 
-          <button class="cont" onClick={() => go(`deck/${last.id}`)}>
-            <small>Học tiếp</small>
-            <b>{last.title}</b>
-            <small>
-              {lastCount} từ · {lq ? `Quiz ${lq.score}/${lq.total} ${ago(lq.at)}` : 'chưa làm quiz'}
-            </small>
-            <Icon n="arr" s={26} />
-          </button>
-
-          {review > 0 && (
-            <button class="chip" onClick={() => go('quiz/review/all')}>
-              <Icon n="redo" s={18} /> Ôn từ sai <em>{review} từ</em>
-            </button>
+          {cur && (
+            <section class="today">
+              <button class="today-h" onClick={() => go(`unit/${cur.id}`)}>
+                <small>Hôm nay · Bài {UNITS.indexOf(cur) + 1}</small>
+                <b>{cur.title}</b>
+                <Icon n="next" s={20} />
+              </button>
+              {picks.map(({ step }) => (
+                <button class="tp" key={step.kind + step.ref} onClick={() => go(stepPath(step))}>
+                  <i><Icon n={KIND_ICON[step.kind]} s={20} /></i>
+                  <span>
+                    <small>{KIND_LABEL[step.kind]}</small>
+                    <b>{stepTitle(step)}</b>
+                  </span>
+                  <Icon n="arr" s={20} />
+                </button>
+              ))}
+              <p class="note">Gợi ý thôi, làm bao nhiêu cũng được.</p>
+            </section>
           )}
 
-          {groups.map(([name, decks]) =>
-            decks.length ? (
-              <>
-                <div class="lab">{name}</div>
-                <div class="dl">
-                  {decks.map((d) => {
-                    const n = wordsOf(d.id, s).length;
-                    const q = lastQuiz(d.id, s);
-                    const wrong = reviewWords(d.id, s).length;
-                    return (
-                      <button class="dk" key={d.id} onClick={() => go(`deck/${d.id}`)}>
-                        <span class="num">{n}</span>
-                        <b>{d.title}</b>
-                        <small>{q ? `Quiz ${q.score}/${q.total} · ${ago(q.at)}` : d.vi}</small>
-                        <span class="wr">{wrong ? `${wrong} sai` : ''}</span>
+          {finished && (
+            <div class="card">
+              <b>Bạn đã đi hết 17 bài.</b>
+              <p class="mu small" style="margin:6px 0 0">
+                Cứ quay lại Thư viện để ôn, và mỗi tháng ghi âm một lần để giữ phong độ.
+              </p>
+            </div>
+          )}
+
+          {(due || review > 0) && (
+            <div class="chips">
+              {due && (
+                <button class="chip" onClick={() => go('record/monthly')}>
+                  <Icon n="mic" s={18} /> Gần một tháng rồi, ghi âm lại nhé
+                </button>
+              )}
+              {review > 0 && (
+                <button class="chip" onClick={() => go('quiz/review/all')}>
+                  <Icon n="redo" s={18} /> Ôn từ sai <em>{review} từ</em>
+                </button>
+              )}
+            </div>
+          )}
+
+          {PHASES.map((p, pi) => (
+            <section class="phase" key={p.id}>
+              <div class="ph-h">
+                <small>Giai đoạn {pi + 1} · {p.months}</small>
+                <h2>{p.title}</h2>
+                <p class="mu small">{p.goal}</p>
+              </div>
+              <ol class="units">
+                {p.units.map((u) => {
+                  const n = UNITS.indexOf(u) + 1;
+                  const open = isOpen(u, s);
+                  const done = unitDone(u, s);
+                  const c = doneCount(u, s);
+                  const st = done ? 'done' : u === cur ? 'cur' : open ? 'open' : 'lock';
+                  return (
+                    <li key={u.id}>
+                      <button class={'un ' + st} onClick={() => go(`unit/${u.id}`)}>
+                        <span class="dot">{done ? <Icon n="ok" s={18} /> : open ? n : <Icon n="lock" s={16} />}</span>
+                        <b>{u.title}</b>
+                        <small>
+                          {u.when}
+                          {open && !done ? ` · ${c}/${u.steps.length} phần` : ''}
+                          {done ? ' · xong' : ''}
+                        </small>
                       </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : null
-          )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
         </div>
       </main>
       <BottomNav cur="" />

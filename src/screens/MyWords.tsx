@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
 import { DECKS, slug } from '../data';
 import type { Word } from '../data/types';
-import { BottomNav, Icon, Say, TopBar } from '../components/ui';
+import { Icon, Say, TopBar } from '../components/ui';
+import { back } from '../lib/router';
 import { allWords, update, useAppState } from '../lib/store';
 
 const empty = (): Word => ({ id: '', deck: 'mine', en: '', vi: '', ipa: '', pos: '', ex: '', exVi: '', custom: true });
@@ -22,10 +23,10 @@ export function MyWords() {
 
   return (
     <div class="screen">
-      <div />
+      <TopBar onBack={() => back('lib')} />
       <main class="main">
         <div class="pad">
-          <div class="deck-h" style="padding-top:12px">
+          <div class="deck-h">
             <h1>Từ của tôi</h1>
             <p class="mu">Thêm từ mới gặp ở công ty, hoặc tra nhanh trong toàn bộ từ vựng.</p>
           </div>
@@ -79,7 +80,7 @@ export function MyWords() {
           )}
         </div>
       </main>
-      <BottomNav cur="mine" />
+      <div />
     </div>
   );
 }
