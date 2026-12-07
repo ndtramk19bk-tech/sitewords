@@ -10,6 +10,24 @@ import { go } from '../lib/router';
 import { lastQuiz, reviewWords, useAppState, wordsOf, type State } from '../lib/store';
 import { contentOpen } from '../lib/progress';
 
+/** Words answered right at least once and not currently in the "wrong" list. */
+const learned = (deck: string, s: State) => wordsOf(deck, s).filter((w) => (s.prog[w.id]?.c || 0) > 0 && !s.prog[w.id]?.r).length;
+
+/** Word count inside a ring that fills with the share of words learned. */
+function Ring({ n, done }: { n: number; done: number }) {
+  const pct = n ? done / n : 0;
+  const C = 2 * Math.PI * 19;
+  return (
+    <span class="num ring" role="img" aria-label={`${n} từ, đã thuộc ${done} (${Math.round(pct * 100)}%)`}>
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19" class="tr" />
+        {done > 0 && <circle cx="22" cy="22" r="19" class={'pg' + (pct >= 1 ? ' full' : '')} stroke-dasharray={`${C * pct} ${C}`} />}
+      </svg>
+      <b>{n}</b>
+    </span>
+  );
+}
+
 type Item = { id: string; title: string; sub: string; path: string; kind: StepKind | StepKind[] };
 
 function List({ items, s }: { items: Item[]; s: State }) {
@@ -59,7 +77,7 @@ export function Library() {
                 const wrong = reviewWords(d.id, s).length;
                 return (
                   <button class="dk" key={d.id} onClick={() => go(`deck/${d.id}`)}>
-                    <span class="num">{n}</span>
+                    <Ring n={n} done={learned(d.id, s)} />
                     <b>{d.title}</b>
                     <small>{q ? `Quiz ${q.score}/${q.total} · ${ago(q.at)}` : d.vi}</small>
                     <span class="wr">{wrong ? `${wrong} sai` : ''}</span>
@@ -67,7 +85,7 @@ export function Library() {
                 );
               })}
               <button class="dk" onClick={() => go(mine ? 'deck/mine' : 'mine')}>
-                <span class="num">{mine}</span>
+                <Ring n={mine} done={learned('mine', s)} />
                 <b>Từ của tôi</b>
                 <small>{mine ? 'Từ bạn tự thêm' : 'Chưa có, chạm để thêm từ'}</small>
                 <span />

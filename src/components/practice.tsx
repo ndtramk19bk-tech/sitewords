@@ -53,20 +53,27 @@ export function useRecorder() {
 }
 export type Rec = ReturnType<typeof useRecorder>;
 
-/** Listen → record → compare controls for one sentence. */
-export function Practice({ k, text, r, hint = 'Nghe mẫu, rồi chạm micro và nói theo' }: { k: string; text: string; r: Rec; hint?: string }) {
+type Listen = { onListen: (slow: boolean) => void; playing: 'n' | 's' | null };
+
+/**
+ * Listen → record → compare controls for one sentence.
+ * `listen` lets a screen run its own playback (Shadowing: karaoke + pauses);
+ * `model={false}` hides the extra "Giọng mẫu" button when "Nghe mẫu" already does that job.
+ */
+export function Practice({ k, text, r, hint = 'Nghe mẫu, rồi chạm micro và nói theo', listen, model = true }: { k: string; text: string; r: Rec; hint?: string; listen?: Listen; model?: boolean }) {
   const on = r.recKey === k;
+  const play = (slow: boolean) => (listen ? listen.onListen(slow) : speak(text, { slow }));
   return (
     <>
       <div class="ctr">
-        <button class="sm" onClick={() => speak(text)}>
-          <i><Icon n="spk" /></i>Nghe mẫu
+        <button class="sm" onClick={() => play(false)}>
+          <i><Icon n={listen?.playing === 'n' ? 'stop' : 'spk'} /></i>{listen?.playing === 'n' ? 'Dừng' : 'Nghe mẫu'}
         </button>
         <button class={'mic' + (on ? ' on' : '')} aria-label={on ? 'Dừng ghi âm' : 'Ghi âm'} disabled={!canRecord()} onClick={() => r.toggle(k)}>
           <Icon n={on ? 'stop' : 'mic'} s={36} />
         </button>
-        <button class="sm" onClick={() => speak(text, { slow: true })}>
-          <i>0.7×</i>Đọc chậm
+        <button class="sm" onClick={() => play(true)}>
+          <i>{listen?.playing === 's' ? <Icon n="stop" /> : '0.7×'}</i>{listen?.playing === 's' ? 'Dừng' : 'Đọc chậm'}
         </button>
       </div>
       <div class="rs">
@@ -79,13 +86,15 @@ export function Practice({ k, text, r, hint = 'Nghe mẫu, rồi chạm micro v�
                 ? 'Đã ghi xong. Nghe lại rồi so với giọng mẫu.'
                 : hint)}
       </div>
-      <div class="row2">
+      <div class={model ? "row2" : ""}>
         <button class="btn gh" disabled={!r.clips[k]} onClick={() => r.play(k)}>
           <Icon n="play" s={16} /> Giọng mình
         </button>
-        <button class="btn gh" onClick={() => speak(text)}>
-          <Icon n="play" s={16} /> Giọng mẫu
-        </button>
+        {model && (
+          <button class="btn gh" onClick={() => speak(text)}>
+            <Icon n="play" s={16} /> Giọng mẫu
+          </button>
+        )}
       </div>
       <Assess key={text} text={text} disabled={on} />
     </>

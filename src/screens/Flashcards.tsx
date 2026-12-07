@@ -66,7 +66,11 @@ export function Flashcards({ id }: { id: string }) {
           <section class="sl" key={w.id + round}>
             <div
               class={'fc-wrap' + (flipped[w.id] ? ' fl' : '')}
-              onClick={() => setFlipped((f) => ({ ...f, [w.id]: !f[w.id] }))}
+              onClick={() => {
+                // Tap to flip, and say the word each time so sound and meaning stick together.
+                setFlipped((f) => ({ ...f, [w.id]: !f[w.id] }));
+                speak(w.en);
+              }}
             >
               <div class="fc-in">
                 <div class="face fr">
